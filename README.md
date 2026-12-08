@@ -5,6 +5,10 @@
 <h1 align="center">Intoxicación por Animales Ponzoñosos</h1>
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-15784F" alt="Licencia MIT"></a>
+</p>
+
+<p align="center">
   Llena el <strong>Estudio Epidemiológico de Caso de Intoxicación por Animales Ponzoñosos</strong>
   desde la computadora o el celular. Revisa el resumen, confirma y obtén las 2 hojas tamaño carta
   con el diseño del formato original, listas para imprimir o guardar en PDF.
@@ -199,6 +203,19 @@ Es un sitio estático, sin instalación ni compilación. Abre `index.html` o pub
 El PDF se genera con [html2canvas](https://html2canvas.hertzen.com/) y [jsPDF](https://github.com/parallax/jsPDF),
 que se cargan desde cdnjs solo al pulsar **Guardar PDF**.
 
-## Créditos
+## Créditos y licencia
 
 Creado por [David Merino](https://github.com/DaVmZ86/).
+
+El código de esta aplicación se publica bajo la **licencia MIT**: puedes usarlo, copiarlo, modificarlo y
+compartirlo libremente, siempre que conserves el aviso de derechos de autor. Consulta [LICENSE](LICENSE).
+
+Componentes de terceros:
+
+- [html2canvas](https://github.com/niklasvh/html2canvas) y [jsPDF](https://github.com/parallax/jsPDF), licencia MIT, para generar el PDF.
+- Tipografía [Urbanist](https://fonts.google.com/specimen/Urbanist), licencia SIL Open Font License 1.1, servida por Google Fonts.
+
+**Exclusiones:** el diseño del formato "Estudio Epidemiológico de Caso de Intoxicación por Animales Ponzoñosos"
+y los logotipos institucionales de su encabezado (Secretaría de Salud, IMSS, ISSSTE, PEMEX, SEDENA,
+IMSS-Bienestar, SEMAR, SNDIF e INPI), así como el logotipo del IMSS que usa el ícono de la app, pertenecen a
+sus respectivas instituciones y no forman parte de esta licencia.
