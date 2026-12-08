@@ -1,0 +1,145 @@
+/* =========================================================================
+   Hojas del formato (vista previa en pantalla, impresión y PDF).
+   Tamaño carta, colores y distribución del formato original.
+   ========================================================================= */
+
+.sheet {
+  --rojo: #C00000;
+  --amarillo: #FFFF00;
+  --tinta: #0a2a6b;          /* color de los datos capturados */
+  --fila: .17in;
+  width: 8.5in;
+  height: 11in;
+  padding: .3in .42in .2in .62in;
+  box-sizing: border-box;
+  background: #fff;
+  color: #000;
+  font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif;
+  font-size: 7pt;
+  line-height: 1.15;
+  position: relative;
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.sheet .logos { text-align: center; height: .56in; }
+.sheet .logos img { height: .55in; width: auto; }
+.sheet .ttl {
+  font-family: Calibri, Carlito, Arial, sans-serif;
+  font-size: 11.5pt; font-weight: 700; letter-spacing: .3em;
+  text-align: center; margin: .08in 0 .08in; color: #000;
+}
+
+.sheet .bxs { border: 1.6px solid var(--rojo); padding: .035in .08in .03in; margin-bottom: .075in; }
+.sheet.s2 { padding-top: .22in; }
+.sheet.s2 .bxs { margin-bottom: .06in; }
+.sheet .topline { border-top: 1.6px solid var(--rojo); margin: 0 0 .06in; }
+
+/* filas */
+.sheet .r {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .05in; height: var(--fila); white-space: nowrap;
+}
+.sheet .r.left { justify-content: flex-start; gap: .14in; }
+.sheet .it { display: inline-flex; align-items: center; gap: .055in; }
+.sheet .it.grow { flex: 1; }
+.sheet .it.pl { padding-left: .1in; }
+.sheet b { font-weight: 700; }
+.sheet .big { font-size: 9.5pt; }
+.sheet .big2 { font-size: 8.5pt; }
+.sheet .sm { font-size: 6.5pt; }
+.sheet .ind { width: 1.6in; display: inline-block; }
+
+/* encabezado de sección: fondo rojo y letra amarilla */
+.sheet .sh {
+  display: inline-block; flex: none; background: var(--rojo); color: var(--amarillo);
+  font-weight: 700; font-size: 8.5pt; line-height: .15in;
+  padding: 0 .05in; min-width: 1.6in;
+}
+
+/* casillas y líneas */
+.sheet .bx {
+  display: inline-block; flex: none;
+  width: .3in; height: .135in; border: 1.25px solid #000;
+  text-align: center; font-weight: 700; font-size: 8pt; line-height: .115in;
+  color: var(--tinta); overflow: hidden; white-space: nowrap; vertical-align: middle;
+}
+.sheet .bx.bv { font-size: 7.5pt; font-weight: 600; padding: 0 .02in; }
+.sheet .ln {
+  display: inline-block; flex: none;
+  border-bottom: 1px solid #000; height: .14in; line-height: .14in;
+  font-size: 7.5pt; font-weight: 600; color: var(--tinta);
+  padding: 0 .03in; white-space: nowrap; overflow: hidden; vertical-align: bottom;
+}
+.sheet .it.grow .ln { flex: 1; }
+
+/* VII. Cuadro clínico */
+.sheet .sgrid { display: flex; flex-wrap: wrap; column-gap: .14in; }
+.sheet .sc {
+  flex: 1 0 auto; display: inline-flex; align-items: center; gap: .05in;
+  height: .165in; white-space: nowrap;
+}
+.sheet .sc .lb { flex: 1; }
+.sheet .sc .bx { margin-left: auto; }
+.sheet .sc-h { flex: 0 0 auto; }
+.sheet .sc-otro { flex: 1 0 60%; }
+.sheet .sc-otro .lb { flex: none; }
+.sheet .sc-otro .it { flex: 1; }
+.sheet .lt {
+  background: #000; color: #fff; font-weight: 700; font-size: 6.5pt;
+  min-width: .26in; text-align: center; line-height: .13in; padding: 0 .04in;
+}
+
+/* IX. tabla de frascos */
+.sheet .th, .sheet .tr { display: flex; align-items: flex-end; gap: .12in; }
+.sheet .th { margin: .03in 0 .02in; align-items: stretch; }
+.sheet .tr { height: .172in; }
+.sheet .hb {
+  border: 1.25px solid #000; font-weight: 700; text-align: center;
+  display: flex; align-items: center; justify-content: center; height: .26in; line-height: 1;
+}
+.sheet .c1 { width: .62in; } .sheet .c2 { width: .32in; } .sheet .c3 { width: .32in; }
+.sheet .c4 { width: 2.0in; } .sheet .c5 { width: 1.75in; } .sheet .c6 { flex: 1; }
+.sheet .th .c1, .sheet .th .c2, .sheet .th .c3 { border: 0; }
+.sheet .th .c1 { border: 1.25px solid #000; }
+.sheet .tr .ln { text-align: center; }
+.sheet .tr .c6.ln { text-align: left; }
+.sheet .tr .c5 { display: inline-flex; align-items: center; gap: .05in; justify-content: flex-end; }
+
+.sheet .nota { background: #000; color: #fff; font-weight: 700; font-size: 8pt; padding: 0 .1in; line-height: .15in; }
+.sheet .red { color: var(--rojo); font-size: 8.5pt; }
+
+.sheet .nota-obs { height: auto; min-height: .32in; align-items: flex-start; white-space: normal; padding-top: .02in; }
+.sheet .obs { flex: 1; white-space: normal; font-size: 7.5pt; font-weight: 600; color: var(--tinta); line-height: 1.2; }
+
+/* firmas */
+.sheet .firmas { margin-top: .34in; }
+.sheet .frow { display: flex; gap: .3in; margin-bottom: .32in; }
+.sheet .frow:last-child { margin-bottom: 0; }
+.sheet .fc { flex: 1; text-align: center; font-size: 6.5pt; }
+.sheet .fl { border-top: 1.6px solid var(--rojo); }
+.sheet .fval {
+  min-height: .17in; font-size: 7.5pt; font-weight: 600; color: var(--tinta);
+  white-space: nowrap; overflow: hidden; padding: 0 .03in; line-height: .17in;
+}
+.sheet .fval.sm { font-size: 6.5pt; }
+.sheet .fcap { line-height: 1.25; padding-top: .01in; }
+.sheet .fpair { display: flex; gap: .2in; }
+.sheet .fpair > div { flex: 1; }
+
+/* ---------- impresión ---------- */
+@media print {
+  @page { size: letter; margin: 0; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  body > *:not(#preview) { display: none !important; }
+  #preview {
+    display: block !important; position: static !important; inset: auto !important;
+    background: none !important; overflow: visible !important; padding: 0 !important;
+  }
+  #preview .pv-bar, #preview .pv-hint { display: none !important; }
+  #preview .pv-scroll { overflow: visible !important; padding: 0 !important; height: auto !important; }
+  .sheet { margin: 0 !important; box-shadow: none !important; height: 10.98in; break-after: page; page-break-after: always; }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Intoxicación por Animales Ponzoñosos — Reporte Epidemiológico | HGZ 12</title>
+  <meta name="theme-color" content="#F3F4F1">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/formato.css">
+  <script src="js/icons.js"></script>
+</head>
+<body>
+
+  <div class="app" id="top">
+
+    <div class="topwrap" id="topwrap">
+    <header class="topbar">
+      <div class="brand">
+        <a href="#top" class="brand-mark" aria-label="Ir al inicio"><img src="assets/img/icon-192.png" alt="IMSS"></a>
+        <div class="brand-txt">
+          <strong>Intoxicación por Animales Ponzoñosos</strong>
+          <span>Reporte epidemiológico · HGZ No. 12, Lázaro Cárdenas, Mich.</span>
+          <span class="credits">Creado por <a href="https://github.com/DaVmZ86/" target="_blank" rel="noopener">David Merino</a>, para uso interno de HGZ 12 / Lázaro Cárdenas, Mich.</span>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Apartados del formato"></nav>
+      <div class="top-actions">
+        <span class="saved" id="savedInfo">Guardado automático</span>
+        <button type="button" class="icon-btn" id="btnPreviaTop" aria-label="Vista previa del formato" title="Vista previa"></button>
+      </div>
+    </header>
+    </div>
+
+    <section class="hero">
+      <div>
+        <h1 id="heroTitle">Nuevo reporte</h1>
+        <p class="lead">Capture la información del caso; se guarda sola en este equipo. Los campos con <span class="req">*</span> son obligatorios.</p>
+      </div>
+      <div class="hero-actions">
+        <div class="date-pill" id="heroDate"></div>
+        <button type="button" class="btn btn-white" id="btnNuevo" title="Iniciar un formato nuevo"></button>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="side">
+        <div class="progress-card" aria-live="polite">
+          <div class="pc-top">
+            <div><strong>Avance del llenado</strong><span>Formato de 2 hojas, tamaño carta</span></div>
+            <span class="pc-ic" id="pcIcon"></span>
+          </div>
+          <div class="pc-num"><span data-prog-pct>0</span><small>%</small></div>
+          <div class="pc-bar"><div id="progBar" data-prog-bar></div></div>
+          <div class="pc-foot"><span data-prog-txt>0 de 0 campos</span><span data-req-txt></span></div>
+        </div>
+        <nav class="secnav" aria-label="Secciones del formato"><div id="navList"></div></nav>
+      </aside>
+
+      <main>
+        <form id="form" autocomplete="off" onsubmit="return false"></form>
+      </main>
+    </div>
+  </div>
+
+  <!-- Barra flotante de acciones -->
+  <div class="dock" role="toolbar" aria-label="Acciones del formato">
+    <div class="ring" id="ring" aria-hidden="true">
+      <svg viewBox="0 0 44 44"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle class="ring-fg" cx="22" cy="22" r="18"/></svg>
+      <span data-prog-pct>0</span>
+    </div>
+    <div class="dock-txt"><small>Avance</small><strong id="progLabel" data-prog-txt>0 de 0 campos</strong></div>
+    <div class="dock-sp"></div>
+    <button type="button" class="btn btn-gray" id="btnPrevia"></button>
+    <button type="button" class="btn btn-pri" id="btnFinalizar"></button>
+  </div>
+
+  <!-- Confirmación final -->
+  <div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="dialog">
+      <div class="dialog-h"><span class="dh-ic" id="dhIcon"></span><h2 id="confirmTitle">¿Está seguro de haber llenado todo correctamente?</h2></div>
+      <div class="dialog-b" id="confirmBody"></div>
+      <div class="dialog-f">
+        <button type="button" class="btn btn-gray" id="btnNo">No, deseo revisar</button>
+        <button type="button" class="btn btn-pri" id="btnSi">Sí, está correcto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista previa / impresión / PDF -->
+  <div id="preview" aria-label="Vista previa del formato">
+    <div class="pv-bar">
+      <button type="button" class="btn btn-glass" id="btnEditar"></button>
+      <h2 id="pvTitle">Vista previa del formato</h2>
+      <button type="button" class="btn btn-white" id="btnImprimir"></button>
+      <button type="button" class="btn btn-pri" id="btnPdf"></button>
+    </div>
+    <div class="pv-hint" id="pvHint">Tamaño carta · 2 hojas.</div>
+    <div class="pv-scroll"><div id="sheets"></div></div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <datalist id="estados"></datalist>
+
+  <script src="assets/logos.js"></script>
+  <script src="js/curp-rfc.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/formato.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
