@@ -423,7 +423,7 @@ table.rows td.n { width: 100px; } table.rows td.via { width: 170px; } table.rows
 @media (max-width: 720px) {
   .topbar { border-radius: 26px; }
   .brand-mark { width: 46px; height: 46px; }
-  .brand-txt strong { font-size: 14px; }
+  .brand-txt strong { font-size: 13.5px; -webkit-line-clamp: 3; max-width: none; }
   .saved { display: none; }
   .card { padding: 20px 16px 22px; border-radius: 26px; }
   .card-b { grid-template-columns: minmax(0, 1fr); }
@@ -438,6 +438,7 @@ table.rows td.n { width: 100px; } table.rows td.via { width: 170px; } table.rows
   .dock .btn { padding: 0 16px; }
   #btnPrevia .lbl { display: none; }
   .dialog-f { flex-direction: column-reverse; }
+  .dialog-f .btn { flex: none; }
   .hero-actions { width: 100%; }
   .date-pill { flex: 1; white-space: nowrap; justify-content: center; }
   .date-pill small { display: none; }
