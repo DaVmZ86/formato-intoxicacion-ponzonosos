@@ -564,7 +564,7 @@
         if (i) pdf.addPage('letter', 'portrait');
         pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 8.5, 11, undefined, 'FAST');
       }
-      pdf.setProperties({ title: 'Intoxicación por Animales Ponzoñosos', subject: 'Reporte epidemiológico', creator: 'HGZ 12 Lázaro Cárdenas' });
+      pdf.setProperties({ title: 'Estudio Epidemiológico de Caso de Intoxicación por Animales Ponzoñosos', subject: 'Estudio epidemiológico de caso', creator: 'Creado por David Merino' });
       pdf.save(nombreArchivo() + '.pdf');
       toast('PDF generado correctamente.');
     } catch (e) {

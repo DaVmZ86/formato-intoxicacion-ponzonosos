@@ -1,6 +1,6 @@
-# Intoxicación por Animales Ponzoñosos: reporte epidemiológico (alacranismo)
+# Estudio Epidemiológico de Caso de Intoxicación por Animales Ponzoñosos
 
-Webapp estática para capturar el formato epidemiológico **"Intoxicación por Animales Ponzoñosos"** e imprimirlo o guardarlo en PDF con la misma distribución que el formato original (2 hojas, tamaño carta).
+Webapp estática, para cualquier unidad médica, que sirve para capturar el formato epidemiológico **"Intoxicación por Animales Ponzoñosos"** e imprimirlo o guardarlo en PDF con la misma distribución que el formato original (2 hojas, tamaño carta).
 
 ## Uso
 1. Abra `index.html` en Chrome o Edge (doble clic, o publíquelo en un servidor estático o en GitHub Pages).
@@ -30,4 +30,4 @@ Se calculan solos al capturar nombre, apellidos, fecha de nacimiento, sexo y est
 - Si se escribe una CURP o un RFC a mano, se respeta y se valida su dígito verificador. El botón **↻ Calcular** vuelve al cálculo automático.
 
 ---
-Creado por David Merino (https://github.com/DaVmZ86/), para uso interno de HGZ 12 / Lázaro Cárdenas, Mich.
+Creado por [David Merino](https://github.com/DaVmZ86/).
