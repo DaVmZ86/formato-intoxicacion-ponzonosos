@@ -31,7 +31,7 @@ la CURP y el RFC, avisa lo que falta y acomoda todo en el formato de 2 hojas, en
 estilo del original: recuadros rojos, encabezados de sección y casillas marcadas con **X**.
 
 > [!NOTE]
-> Es un proyecto independiente, hecho por un médico para sus compañeros. **No es una herramienta oficial**
+> Es un proyecto independiente. **No es una herramienta oficial**
 > del IMSS ni de la Secretaría de Salud, y no sustituye la notificación en los sistemas institucionales
 > ni el juicio clínico. Los logotipos del encabezado del formato pertenecen a sus instituciones.
 
