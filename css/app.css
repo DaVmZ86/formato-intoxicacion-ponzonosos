@@ -462,4 +462,5 @@ table.rows td.cad { width: 170px; } table.rows td.del { width: 52px; }
 @media (max-width: 720px) {
   .sym-grp { flex-direction: column; gap: 8px; }
   .sym-letter { height: 30px; border-radius: 999px; padding: 0 14px; }
+  .sym-tools .search { flex: 1 1 100%; max-width: none; }
 }

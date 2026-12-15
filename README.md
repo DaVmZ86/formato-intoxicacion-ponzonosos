@@ -90,7 +90,7 @@ falta y acomoda cada dato en su línea, casilla o círculo del formato oficial d
 
 ## El llenado, paso a paso
 
-Las capturas muestran un caso **ficticio** y corresponden a la versión anterior del formato; se actualizarán con el SIPE C1.
+Las capturas muestran un caso **ficticio**.
 
 ### 1. Captura el caso
 
@@ -98,7 +98,7 @@ Los datos se guardan solos mientras escribes. La tarjeta verde muestra cuánto l
 obligatorios faltan. La barra inferior te acompaña todo el llenado con los botones **Vista previa** y **Finalizar**.
 Las pestañas de arriba (Caso, Agresión, Síntomas, Antecedentes, Tratamiento y POSS) te llevan a cada grupo de secciones.
 
-<p align="center"><img src="docs/capturas/1-inicio.png" alt="Pantalla inicial con el avance del llenado y la sección I" width="880"></p>
+<p align="center"><img src="docs/capturas/1-inicio.png" alt="Pantalla inicial con el avance del llenado y la sección 1" width="880"></p>
 
 ### 2. La edad y la clave del estado se calculan solas
 
@@ -106,7 +106,7 @@ Al capturar la fecha de nacimiento y la fecha de la agresión aparece la edad co
 Al escribir el estado se llena su clave INEGI (por ejemplo, Michoacán = 16). Si escribes otro valor a mano,
 la app lo respeta; **↻ Calcular** vuelve al cálculo automático.
 
-<p align="center"><img src="docs/capturas/2-ficha-curp-rfc.png" alt="Datos de la persona con la edad calculada" width="880"></p>
+<p align="center"><img src="docs/capturas/2-pdss-edad.png" alt="Datos de la persona (PDSS) con la edad calculada" width="880"></p>
 
 ### 3. Marca los signos y síntomas
 
@@ -114,7 +114,7 @@ Los 40 signos y síntomas del formato están agrupados en Grado 1, 2 y 3, con bu
 cuántos marcaste y el grado de intoxicación que corresponde. Las preguntas condicionales aparecen solo cuando
 aplican, como cuántas veces recibió faboterápico o el tiempo de hospitalización.
 
-<p align="center"><img src="docs/capturas/3-cuadro-clinico.png" alt="Cuadro clínico con signos y síntomas seleccionados" width="880"></p>
+<p align="center"><img src="docs/capturas/3-signos-sintomas.png" alt="Signos y síntomas agrupados por grado, con el grado de intoxicación" width="880"></p>
 
 ### 4. Confirma que todo esté correcto
 
@@ -141,8 +141,8 @@ Si respondes **Sí, está correcto**, aparecen las 2 hojas listas con los botone
 
 <p align="center">
   <img src="docs/capturas/movil-inicio.png" alt="Inicio en el celular" width="200">
-  <img src="docs/capturas/movil-ficha.png" alt="Datos del paciente en el celular" width="200">
-  <img src="docs/capturas/movil-cuadro.png" alt="Cuadro clínico en el celular" width="200">
+  <img src="docs/capturas/movil-pdss.png" alt="Edad automática en el celular" width="200">
+  <img src="docs/capturas/movil-signos.png" alt="Signos y síntomas en el celular" width="200">
   <img src="docs/capturas/movil-confirmar.png" alt="Confirmación en el celular" width="200">
 </p>
 
