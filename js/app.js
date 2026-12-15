@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const STORE = 'iap_hgz12_formato_v1';
+  const STORE = 'sipe_c1_alacran_v1';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -53,7 +53,7 @@
   function filled(id) {
     const f = FIELDS[id], v = g(id);
     if (f.type === 'dmy') return !!(v.d || v.m || v.y);
-    if (f.type === 'rows') return v.some(r => r && (r.n || r.lote || r.via || r.cad || r.obs));
+    if (f.type === 'rows') return v.some(filaLlena);
     if (Array.isArray(v)) return v.length > 0;
     return String(v).trim() !== '';
   }
@@ -126,9 +126,9 @@
       case 'rows': return `<div ${wrapAttr}><span class="fl-l">${esc(f.label)}</span><div class="rows-wrap" id="rowsWrap"></div></div>`;
       default: {
         const type = f.type === 'text' ? 'text' : f.type;
-        let extra = f.age ? `<span class="age" id="ageInfo"></span>` : '';
+        let extra = '';
         if (f.calc) extra += `<span class="calc-tag" data-calctag="${f.id}">⚙ Automático</span>
-          <button type="button" class="calc-btn" data-calc="${f.id}" hidden title="Volver a calcular a partir de nombre, apellidos, fecha, sexo y estado de nacimiento">↻ Calcular</button>`;
+          <button type="button" class="calc-btn" data-calc="${f.id}" hidden title="Volver a calcular automáticamente">↻ Calcular</button>`;
         const calcHint = f.calc ? `<span class="calc-hint" data-calchint="${f.id}"></span>` : '';
         return `<${f.calc ? 'div' : 'label'} ${wrapAttr}><span class="fl-l">${esc(f.label)}${reqMark(f)}${extra}</span>
           <input type="${type}" ${inputAttrs(f)} value="${esc(raw(f.id))}">${calcHint}<span class="warn" data-warn="${f.id}"></span></${f.calc ? 'div' : 'label'}>`;
@@ -136,46 +136,56 @@
     }
   }
 
+  const GRADO_TXT = { 1: 'Grado 1 · leve', 2: 'Grado 2 · moderado', 3: 'Grado 3 · grave' };
+  /* grado de intoxicación = el mayor grado entre los signos marcados */
+  const gradoMax = () => raw('sintomas').reduce((m, t) => {
+    const s = CAT.sintomas.find(x => x[1] === t); return s ? Math.max(m, +s[0]) : m;
+  }, 0);
+
   function symptomsHTML(f, wrapAttr) {
     const groups = [];
     CAT.sintomas.forEach(([l, t]) => {
-      if (l || !groups.length) groups.push({ l: l || '•', items: [] });
+      if (!groups.length || groups[groups.length - 1].l !== l) groups.push({ l, items: [] });
       groups[groups.length - 1].items.push(t);
     });
     const v = raw(f.id);
     return `<div ${wrapAttr}>
       <div class="sym-tools"><div class="search">${ICON('search')}<input type="text" id="symFilter" placeholder="Buscar signo o síntoma" aria-label="Buscar signo o síntoma"></div>
         <span class="sym-count" id="symCount"></span></div>
-      <div class="sym-grid">${groups.map(gr => `<div class="sym-grp" data-grp><span class="sym-letter">${gr.l === '•' ? '+' : gr.l}</span>
+      <div class="sym-grid">${groups.map(gr => `<div class="sym-grp" data-grp><span class="sym-letter g${gr.l}" title="${GRADO_TXT[gr.l]}">Grado ${gr.l}</span>
         <div class="chips">${gr.items.map(t => `<button type="button" class="chip multi${v.includes(t) ? ' on' : ''}" data-chip="${f.id}"
           data-v="${esc(t)}" role="checkbox" aria-checked="${v.includes(t)}">${CK}${esc(t)}</button>`).join('')}</div></div>`).join('')}
       </div></div>`;
   }
 
+  /* Tabla de frascos de faboterápico */
+  const VIAS = [['IM', 'Intramuscular'], ['IV', 'Intravenosa']];
+  function filaLlena(r) { return !!(r && (r.n || r.hora || r.lote || r.folio || r.cad || r.via)); }
   function rowsHTML() {
-    const rows = raw('ant_rows');
+    const rows = raw('frascos');
     const list = rows.length ? rows : [{}];
-    let h = `<table class="rows"><thead><tr><th>No. de frascos</th><th>Vía</th><th>Lote</th><th>Caducidad (mes/año)</th><th>Observaciones</th><th></th></tr></thead><tbody>`;
+    let h = `<table class="rows"><thead><tr><th>No. de frasco</th><th>Hora de aplicación</th><th>Lote</th><th>Folio</th><th>Fecha de caducidad</th><th>Vía</th><th></th></tr></thead><tbody>`;
     list.forEach((r, i) => {
       h += `<tr>
-        <td class="n"><input type="number" min="0" data-row="${i}" data-k="n" value="${esc(r.n)}" aria-label="Número de frascos"></td>
-        <td class="via"><div class="chips">${['I.M.', 'I.V.'].map(o => `<button type="button" class="chip${r.via === o ? ' on' : ''}" data-rowchip="${i}" data-v="${o}">${o}</button>`).join('')}</div></td>
+        <td class="n"><input type="number" min="1" data-row="${i}" data-k="n" value="${esc(r.n)}" placeholder="${i + 1}" aria-label="Número de frasco"></td>
+        <td class="hora"><input type="time" data-row="${i}" data-k="hora" value="${esc(r.hora)}" aria-label="Hora de aplicación"></td>
         <td><input type="text" class="upper" data-row="${i}" data-k="lote" value="${esc(r.lote)}" aria-label="Lote"></td>
-        <td class="cad"><input type="month" data-row="${i}" data-k="cad" value="${esc(r.cad)}" aria-label="Caducidad"></td>
-        <td><input type="text" data-row="${i}" data-k="obs" value="${esc(r.obs)}" aria-label="Observaciones"></td>
+        <td><input type="text" class="upper" data-row="${i}" data-k="folio" value="${esc(r.folio)}" aria-label="Folio"></td>
+        <td class="cad"><input type="date" data-row="${i}" data-k="cad" value="${esc(r.cad)}" aria-label="Fecha de caducidad"></td>
+        <td class="via"><div class="chips">${VIAS.map(([o, t]) => `<button type="button" class="chip${r.via === o ? ' on' : ''}" data-rowchip="${i}" data-v="${o}" title="${t}">${o === 'IM' ? 'I.M.' : 'I.V.'}</button>`).join('')}</div></td>
         <td class="del"><button type="button" class="btn-icon" data-delrow="${i}" title="Quitar renglón" aria-label="Quitar renglón">${ICON('x')}</button></td></tr>`;
     });
-    h += `</tbody></table><button type="button" class="btn btn-soft btn-sm" data-act="addRow" ${list.length >= 10 ? 'disabled' : ''}>${ICON('plus')}Agregar renglón</button>`;
+    h += `</tbody></table><button type="button" class="btn btn-soft btn-sm" data-act="addRow" ${list.length >= 10 ? 'disabled' : ''}>${ICON('plus')}Agregar frasco</button>`;
     return h;
   }
 
-  const SEC_ICON = { s1: 'bell', s2: 'building', s3: 'idcard', s4: 'clipboard', s5: 'pin', s6: 'body',
+  const SEC_ICON = { s1: 'bell', s2: 'building', s3: 'idcard', s4: 'pin', s5: 'clipboard', s6: 'body',
     s7: 'pulse', s8: 'steth', s9: 'syringe', s10: 'flask', s11: 'pen' };
   const GRUPOS = [
-    { t: 'Notificación', s: ['s1', 's2'] }, { t: 'Paciente', s: ['s3', 's4'] }, { t: 'Evento', s: ['s5', 's6'] },
-    { t: 'Clínica', s: ['s7', 's8'] }, { t: 'Tratamiento', s: ['s9', 's10'] }, { t: 'Firmas', s: ['s11'] },
+    { t: 'Caso', s: ['s1', 's2', 's3'] }, { t: 'Agresión', s: ['s4', 's5', 's6'] }, { t: 'Síntomas', s: ['s7'] },
+    { t: 'Antecedentes', s: ['s8'] }, { t: 'Tratamiento', s: ['s9', 's10'] }, { t: 'POSS', s: ['s11'] },
   ];
-  const secLabel = s => /^[IVXL]+$/.test(s.num) ? `Sección ${s.num}` : 'Cierre';
+  const secLabel = s => `Sección ${s.num}`;
 
   function renderForm() {
     $('#form').innerHTML = SECTIONS.map(s => `
@@ -195,30 +205,28 @@
   }
 
   /* ---------- actualización de visibilidad, avance y avisos ---------- */
-  function edad(fnac, ref) {
+  /* edad cumplida en años a la fecha de referencia */
+  function edadAnios(fnac, ref) {
     if (!fnac) return '';
     const n = new Date(fnac + 'T00:00'), r = ref ? new Date(ref + 'T00:00') : new Date();
-    if (isNaN(n) || n > r) return '';
+    if (isNaN(n) || isNaN(r) || n > r) return '';
     let a = r.getFullYear() - n.getFullYear();
     const m = r.getMonth() - n.getMonth();
     if (m < 0 || (m === 0 && r.getDate() < n.getDate())) a--;
-    if (a < 1) {
-      const meses = (r.getFullYear() - n.getFullYear()) * 12 + m - (r.getDate() < n.getDate() ? 1 : 0);
-      return `${meses} ${meses === 1 ? 'mes' : 'meses'}`;
-    }
-    return `${a} años`;
+    return String(a);
   }
 
   function warnings(id) {
     const v = g(id);
     if (!v) return '';
-    if (id === 'curp') return CurpRfc.validarCURP(v);
-    if (id === 'rfc') return CurpRfc.validarRFC(v);
-    if (id === 'res_cp' || id === 'dx_cp') return /^\d{5}$/.test(v) ? '' : 'El C.P. debe tener 5 dígitos.';
-    if (FIELDS[id].type === 'date' && v > hoyISO()) return 'La fecha no puede ser posterior a hoy.';
-    if (id === 'fi_fecha' && g('fn_fecha') && v > g('fn_fecha')) return 'Es posterior a la fecha de notificación.';
-    if (id === 'fi_fecha' && g('fnac') && v < g('fnac')) return 'Es anterior a la fecha de nacimiento.';
-    if (id === 'med_email' || id === 'val_email' || id === 'cap_email') return /^\S+@\S+\.\S+$/.test(v) ? '' : 'Correo no válido.';
+    const f = FIELDS[id];
+    if (id === 'cp') return /^\d{5}$/.test(v) ? '' : 'El C.P. debe tener 5 dígitos.';
+    if (id === 'edad' && !/^\d{1,3}$/.test(v)) return 'Escriba la edad en años, solo números.';
+    if ((id === 'hosp_m' || id === 'ev_t_m') && +v > 59) return 'Los minutos van de 0 a 59.';
+    if (f.type === 'date' && v > hoyISO()) return 'La fecha no puede ser posterior a hoy.';
+    if (id === 'fa_fecha' && g('fs_fecha') && v > g('fs_fecha')) return 'Es posterior a la fecha del servicio.';
+    if (id === 'fa_fecha' && g('fnac') && v < g('fnac')) return 'Es anterior a la fecha de nacimiento.';
+    if (id === 'ev_fecha' && g('fa_fecha') && v < g('fa_fecha')) return 'Es anterior a la fecha de la agresión.';
     return '';
   }
 
@@ -231,21 +239,32 @@
     return { tot, ok };
   }
 
-  /* ---------- CURP y RFC automáticos ---------- */
-  const CALCULOS = { curp: p => CurpRfc.calcularCURP(p), rfc: p => CurpRfc.calcularRFC(p) };
-  const datosPersona = () => ({ ap1: state.ap1, ap2: state.ap2, nombre: state.nombre, fnac: state.fnac, sexo: state.sexo, estado: state.edo_nac });
-
-  /* Formatos guardados antes de esta función: una CURP/RFC escrita a mano se respeta */
-  Object.keys(CALCULOS).forEach(id => {
-    if (state[id + '_manual'] === undefined && state[id]) {
-      state[id + '_manual'] = state[id] !== (CALCULOS[id](datosPersona()).valor || '');
-    }
-  });
+  /* ---------- valores automáticos: edad y clave INEGI del estado ---------- */
+  const normaliza = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+  const claveEstado = nombre => {
+    const n = normaliza(nombre);
+    const e = CAT.estados.find(x => normaliza(x) === n);
+    return e ? CLAVE_INEGI[e] : '';
+  };
+  const CALCULOS = {
+    edad: () => {
+      const ref = state.fa_fecha || state.fs_fecha;
+      const valor = edadAnios(state.fnac, ref);
+      return { valor, falta: !state.fnac ? ['fecha de nacimiento'] : valor ? [] : ['una fecha de nacimiento anterior a la agresión'] };
+    },
+    estado_cod: () => {
+      const valor = claveEstado(state.estado);
+      return { valor, falta: [state.estado ? 'un estado de la lista' : 'el estado'] };
+    },
+  };
+  const CALC_TXT = {
+    edad: { ok: 'Calculada con la fecha de nacimiento y la fecha de la agresión.', btn: 'la edad' },
+    estado_cod: { ok: 'Clave INEGI de la entidad federativa.', btn: 'la clave' },
+  };
 
   function autoCalc() {
-    const p = datosPersona();
     Object.entries(CALCULOS).forEach(([id, fn]) => {
-      const r = fn(p), manual = !!state[id + '_manual'];
+      const r = fn(), manual = !!state[id + '_manual'];
       if (!manual) {
         const v = r.valor || '';
         if (state[id] !== v) state[id] = v;
@@ -256,11 +275,9 @@
       if (tag) tag.hidden = manual;
       if (btn) btn.hidden = !manual;
       if (!hint) return;
-      if (manual) hint.textContent = 'Captura manual. Presione "↻ Calcular" para generarla automáticamente.';
-      else if (r.valor) hint.textContent = id === 'curp'
-        ? 'Calculada con las reglas de RENAPO. Confirme los 2 últimos caracteres con la CURP oficial.'
-        : 'Calculado con homoclave del SAT. Confirme con la constancia de situación fiscal.';
-      else hint.textContent = 'Se calculará al capturar: ' + r.falta.join(', ') + '.';
+      if (manual) hint.textContent = `Captura manual. Presione "↻ Calcular" para obtener ${CALC_TXT[id].btn} automáticamente.`;
+      else if (r.valor) hint.textContent = CALC_TXT[id].ok;
+      else hint.textContent = 'Se calculará al capturar ' + r.falta.join(', ') + '.';
     });
   }
 
@@ -270,11 +287,11 @@
     const n = [state.nombre, state.ap1, state.ap2].filter(Boolean).join(' ').trim();
     $('#heroTitle').innerHTML = n ? `Reporte de <span>${esc(tipoTitulo(n))}</span>` : 'Nuevo reporte, <span>sin paciente</span>';
     let txt = 'Sin fecha';
-    if (state.fn_fecha) {
-      const d = new Date(state.fn_fecha + 'T00:00');
+    if (state.fs_fecha) {
+      const d = new Date(state.fs_fecha + 'T00:00');
       if (!isNaN(d)) txt = d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '');
     }
-    $('#heroDate').innerHTML = `${ICON('calendar')}<small>Notificación</small>${esc(txt)}`;
+    $('#heroDate').innerHTML = `${ICON('calendar')}<small>Servicio</small>${esc(txt)}`;
   }
 
   function refresh() {
@@ -285,10 +302,12 @@
       if (el) el.classList.toggle('hidden', !visible(f.id));
     });
     $$('[data-warn]').forEach(el => { el.textContent = warnings(el.dataset.warn); });
-    const ai = $('#ageInfo');
-    if (ai) { const e = edad(state.fnac, g('fi_fecha') || null); ai.textContent = e ? 'Edad: ' + e : ''; ai.style.display = e ? '' : 'none'; }
     const sc = $('#symCount');
-    if (sc) { const n = raw('sintomas').length; sc.textContent = n ? `${n} seleccionado${n > 1 ? 's' : ''}` : ''; }
+    if (sc) {
+      const n = raw('sintomas').length, gm = gradoMax();
+      sc.textContent = n ? `${n} seleccionado${n > 1 ? 's' : ''} · ${GRADO_TXT[gm]}` : '';
+      sc.className = 'sym-count' + (gm ? ' g' + gm : '');
+    }
 
     let T = 0, O = 0;
     SECTIONS.forEach(s => {
@@ -323,11 +342,11 @@
     const el = e.target;
     if (el.id === 'symFilter') return filterSymptoms(el.value);
     if (el.dataset.row !== undefined) {
-      const rows = raw('ant_rows').length ? raw('ant_rows') : [{}];
+      const rows = raw('frascos').length ? raw('frascos') : [{}];
       const i = +el.dataset.row;
       rows[i] = rows[i] || {};
       rows[i][el.dataset.k] = el.classList.contains('upper') ? el.value.toUpperCase() : el.value;
-      state.ant_rows = rows; save(); refresh(); return;
+      state.frascos = rows; save(); refresh(); return;
     }
     const id = el.dataset.id;
     if (!id) return;
@@ -358,24 +377,23 @@
     }
     const rc = e.target.closest('[data-rowchip]');
     if (rc) {
-      const rows = raw('ant_rows').length ? raw('ant_rows') : [{}];
+      const rows = raw('frascos').length ? raw('frascos') : [{}];
       const i = +rc.dataset.rowchip; rows[i] = rows[i] || {};
       rows[i].via = rows[i].via === rc.dataset.v ? '' : rc.dataset.v;
-      state.ant_rows = rows; $('#rowsWrap').innerHTML = rowsHTML(); save(); refresh(); return;
+      state.frascos = rows; $('#rowsWrap').innerHTML = rowsHTML(); save(); refresh(); return;
     }
     const del = e.target.closest('[data-delrow]');
     if (del) {
-      const rows = raw('ant_rows').slice(); rows.splice(+del.dataset.delrow, 1);
-      state.ant_rows = rows; $('#rowsWrap').innerHTML = rowsHTML(); save(); refresh(); return;
+      const rows = raw('frascos').slice(); rows.splice(+del.dataset.delrow, 1);
+      state.frascos = rows; $('#rowsWrap').innerHTML = rowsHTML(); save(); refresh(); return;
     }
     const calc = e.target.closest('[data-calc]');
     if (calc) {
       e.preventDefault();
-      state[calc.dataset.calc + '_manual'] = false;
+      const id = calc.dataset.calc;
+      state[id + '_manual'] = false;
       save(); refresh();
-      const esCurp = calc.dataset.calc === 'curp';
-      toast(state[calc.dataset.calc] ? (esCurp ? 'CURP calculada automáticamente.' : 'RFC calculado automáticamente.')
-        : (esCurp ? 'Faltan datos para calcular la CURP.' : 'Faltan datos para calcular el RFC.'));
+      toast(state[id] ? `Se calculó ${CALC_TXT[id].btn} automáticamente.` : `Faltan datos para calcular ${CALC_TXT[id].btn}.`);
       return;
     }
     const act = e.target.closest('[data-act]');
@@ -383,22 +401,10 @@
   });
 
   const actions = {
-    copyUnidad() {
-      ['estado', 'municipio', 'localidad', 'jurisdiccion', 'inst', 'inst_otro'].forEach(k => { state['ut_' + k] = state['un_' + k] || ''; });
-      save(); renderForm(); toast('Se copiaron los datos de la Unidad Notificante.');
-      document.getElementById('s2').scrollIntoView();
-    },
-    copyDomicilio() {
-      const map = { dx_estado: 'res_entidad', dx_municipio: 'res_municipio', dx_localidad: 'res_localidad', dx_cp: 'res_cp',
-        dx_colonia: 'res_colonia', dx_calle: 'res_calle', dx_next: 'res_next', dx_nint: 'res_nint', dx_sector: 'res_sector', dx_manzana: 'res_manzana' };
-      Object.entries(map).forEach(([a, b]) => { state[a] = state[b] || ''; });
-      save(); renderForm(); toast('Se copió el domicilio de residencia.');
-      document.getElementById('s5').scrollIntoView();
-    },
     addRow() {
-      const rows = raw('ant_rows').length ? raw('ant_rows').slice() : [{}];
+      const rows = raw('frascos').length ? raw('frascos').slice() : [{}];
       if (rows.length >= 10) return;
-      rows.push({}); state.ant_rows = rows; $('#rowsWrap').innerHTML = rowsHTML(); save();
+      rows.push({}); state.frascos = rows; $('#rowsWrap').innerHTML = rowsHTML(); save();
     },
   };
 
@@ -430,7 +436,7 @@
 
   /* ---------- nuevo formato ---------- */
   $('#btnNuevo').addEventListener('click', () => {
-    if (!confirm('¿Desea iniciar un formato nuevo?\n\nSe borrarán los datos del paciente capturados. Se conservarán los datos de la unidad y de quien valida/captura.')) return;
+    if (!confirm('¿Desea iniciar un formato nuevo?\n\nSe borrarán los datos del paciente capturados. Se conservarán la UMF, la institución notificante y los datos del personal operativo (POSS).')) return;
     const keep = {}; KEEP_ON_NEW.forEach(k => { if (state[k] !== undefined) keep[k] = state[k]; });
     state = Object.assign(defaults(), keep);
     save(); renderForm(); observe(); window.scrollTo({ top: 0 });
@@ -443,9 +449,12 @@
     const avisos = [];
     Object.values(FIELDS).forEach(f => { if (visible(f.id)) { const w = warnings(f.id); if (w) avisos.push({ f, w }); } });
     if (!raw('sintomas').length) avisos.push({ f: FIELDS.sintomas, w: 'No se marcó ningún signo o síntoma.' });
-    if (!['reg_cct', 'reg_msd', 'reg_msi', 'reg_mid', 'reg_mii'].some(filled)) avisos.push({ f: FIELDS.reg_cct, w: 'No se marcó la región corporal de la picadura.' });
-    if (!filled('antidoto')) avisos.push({ f: FIELDS.antidoto, w: 'No se indicó si recibió tratamiento con antídoto.' });
-    if (g('antidoto') === 'Sí' && !filled('ant_tipo')) avisos.push({ f: FIELDS.ant_tipo, w: 'No se marcó qué antídoto se aplicó.' });
+    if (!filled('region')) avisos.push({ f: FIELDS.region, w: 'No se marcó la región de la picadura.' });
+    if (!filled('edad')) avisos.push({ f: FIELDS.edad, w: 'Falta la edad (capture la fecha de nacimiento o escríbala).' });
+    raw('frascos').forEach((r, i) => {
+      if (filaLlena(r) && !r.via) avisos.push({ f: FIELDS.frascos, w: `Al frasco del renglón ${i + 1} le falta la vía (I.M. o I.V.).` });
+      if (r && r.cad && g('fs_fecha') && r.cad < g('fs_fecha')) avisos.push({ f: FIELDS.frascos, w: `El frasco del renglón ${i + 1} estaba caducado en la fecha del servicio.` });
+    });
     return { faltan, avisos };
   }
 
@@ -463,9 +472,10 @@
     let h = `<p class="q-big">Revise el resumen antes de imprimir o guardar el formato en PDF.</p>
       <div class="summary">
         <div><b>Paciente</b><span>${esc(nombreCompleto() || '—')}</span></div>
-        <div><b>Agente involucrado</b><span>${esc(g('agente') === 'Otro' ? (g('agente_otro') || 'Otro') : (g('agente') || '—'))}</span></div>
-        <div><b>Fecha de intoxicación</b><span>${fmtFecha(g('fi_fecha'))}</span></div>
-        <div><b>Fecha de notificación</b><span>${fmtFecha(g('fn_fecha'))}</span></div>
+        <div><b>Edad</b><span>${g('edad') ? esc(g('edad')) + ' años' : '—'}</span></div>
+        <div><b>Fecha de la agresión</b><span>${fmtFecha(g('fa_fecha'))}</span></div>
+        <div><b>Fecha del servicio</b><span>${fmtFecha(g('fs_fecha'))}</span></div>
+        <div><b>Signos y síntomas</b><span>${raw('sintomas').length ? `${raw('sintomas').length} · ${GRADO_TXT[gradoMax()]}` : '—'}</span></div>
         <div><b>Campos llenados</b><span>${O} de ${T}</span></div>
       </div>`;
     if (faltan.length) h += `<div class="alert alert-err"><b>Faltan campos obligatorios.</b> Complételos para continuar:<ul>${faltan.map(f => `<li>${link(f)}</li>`).join('')}</ul></div>`;
@@ -527,8 +537,8 @@
 
   function nombreArchivo() {
     const s = x => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
-    const fecha = (g('fi_fecha') || g('fn_fecha') || hoyISO()).replace(/-/g, '');
-    return ['Intoxicacion_Ponzonosos', s(g('ap1')), s(g('ap2')), s(g('nombre')), fecha].filter(Boolean).join('_');
+    const fecha = (g('fa_fecha') || g('fs_fecha') || hoyISO()).replace(/-/g, '');
+    return ['SIPE_C1_Alacran', s(g('ap1')), s(g('ap2')), s(g('nombre')), fecha].filter(Boolean).join('_');
   }
 
   /* imprimir: la hoja de estilos de impresión muestra solo las 2 hojas */
@@ -564,7 +574,7 @@
         if (i) pdf.addPage('letter', 'portrait');
         pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 8.5, 11, undefined, 'FAST');
       }
-      pdf.setProperties({ title: 'Estudio Epidemiológico de Caso de Intoxicación por Animales Ponzoñosos', subject: 'Estudio epidemiológico de caso', creator: 'Creado por David Merino' });
+      pdf.setProperties({ title: 'SIPE 0601005 - C1 · Intoxicación por Picadura de Alacrán', subject: 'Estudio Epidemiológico del Caso', creator: 'Creado por David Merino' });
       pdf.save(nombreArchivo() + '.pdf');
       toast('PDF generado correctamente.');
     } catch (e) {

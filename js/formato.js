@@ -1,252 +1,172 @@
 /* =========================================================================
-   Formato de impresión: reproduce la distribución del formato original
-   "INTOXICACION POR ANIMALES PONZOÑOSOS" (2 hojas tamaño carta).
+   Formato de impresión SIPE 0601005 - C1 (2 hojas tamaño carta).
+   Cada hoja es la plantilla vectorial del formato oficial (js/plantilla.js)
+   con los datos capturados encima, en la posición de cada línea, casilla
+   o círculo. Todas las coordenadas están en puntos (1/72 de pulgada).
    renderFormato(g) recibe el lector de valores visibles y devuelve el HTML.
    ========================================================================= */
 
 function renderFormato(g) {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const on = (id, opt) => { const v = g(id); return Array.isArray(v) ? v.includes(opt) : v === opt; };
+  const n2 = v => (v === undefined || v === null) ? '' : String(v);
 
-  /* --- piezas básicas --- */
-  const X = (id, opt, w) => `<span class="bx"${w ? ` style="width:${w}"` : ''}>${on(id, opt) ? 'X' : ''}</span>`;
-  const XB = cond => `<span class="bx">${cond ? 'X' : ''}</span>`;
-  const BV = (val, w) => `<span class="bx bv"${w ? ` style="width:${w}"` : ''}>${esc(val)}</span>`;
-  const LN = (val, w) => `<span class="ln" style="${w === 'flex' ? 'flex:1' : `width:${w}`}">${esc(val)}</span>`;
-  const LB = (t, cls = '') => `<span class="lb ${cls}">${t}</span>`;
-  /* etiqueta + casilla con X */
-  const I = (label, id, opt, cls = '') => `<span class="it ${cls}">${LB(label)}${X(id, opt ?? label)}</span>`;
-  /* etiqueta + línea con texto */
-  const F = (label, val, w, cls = '') => `<span class="it ${cls}${w === 'flex' ? ' grow' : ''}">${LB(label)}${LN(val, w)}</span>`;
-  /* etiqueta + casilla con texto */
-  const FB = (label, val, w, cls = '') => `<span class="it ${cls}">${LB(label)}${BV(val, w)}</span>`;
-  const R = (...p) => `<div class="r">${p.join('')}</div>`;
-  const RL = (...p) => `<div class="r left">${p.join('')}</div>`;
-  const SH = t => `<span class="sh">${t}</span>`;
-  const B = t => `<b>${t}</b>`;
+  /* ---------- piezas ---------- */
+  /* texto sobre una línea (x0–x1) cuya raya está en y */
+  const L = (x0, x1, y, val, cls = '') => {
+    val = n2(val); if (!val) return '';
+    return `<span class="v ${cls}" style="left:${x0 + 1.5}pt;top:${y - 9.6}pt;width:${x1 - x0 - 3}pt">${esc(val)}</span>`;
+  };
+  const C = (x0, x1, y, val) => L(x0, x1, y, val, 'c');
+  /* texto libre (sin línea) */
+  const T = (x, top, w, val) => { val = n2(val); return val ? `<span class="v" style="left:${x}pt;top:${top}pt;width:${w}pt">${esc(val)}</span>` : ''; };
+  /* círculo marcado */
+  const O = (cx, cy, marcado) => marcado ? `<span class="dot" style="left:${cx - 2.75}pt;top:${cy - 2.75}pt"></span>` : '';
+  /* opciones: { opción: [cx, cy] } */
+  const OPC = (id, mapa) => Object.entries(mapa).map(([op, [x, y]]) => O(x, y, on(id, op))).join('');
+  /* casillas de un código: un carácter por casilla */
+  const CB = (x0, x1, y0, y1, n, val) => {
+    const s = n2(val).replace(/\s+/g, '').slice(0, n), w = (x1 - x0) / n;
+    return [...s].map((c, i) => `<span class="v c cb" style="left:${x0 + i * w}pt;top:${y0 + (y1 - y0 - 8) / 2}pt;width:${w}pt">${esc(c)}</span>`).join('');
+  };
+  /* fecha en tres líneas: día / mes / año */
+  /* fecha ISO (aaaa-mm-dd) → [día, mes, año] */
+  const partes = iso => { const [y, m, d] = n2(iso).split('-'); return [d || '', m || '', y || '']; };
+  const FECHA = (iso, [d0, d1], [m0, m1], [a0, a1], y) => {
+    const [d, m, a] = partes(iso);
+    return C(d0, d1, y, d) + C(m0, m1, y, m) + C(a0, a1, y, a);
+  };
+  const HORA = (hhmm, [h0, h1], [m0, m1], y) => {
+    const [h, m] = n2(hhmm).split(':'); return C(h0, h1, y, h) + C(m0, m1, y, m);
+  };
+  /* "Otra/Otro" con línea: el texto especificado o, si no se especificó, una X */
+  const otro = (id, op, txt) => on(id, op) ? (g(txt) || 'X') : '';
 
-  const dp = id => {
-    const v = g(id);
-    if (!v) return { d: '', m: '', y: '' };
-    if (typeof v === 'object') return { d: v.d || '', m: v.m || '', y: v.y || '' };
-    const [y, m, d] = v.split('-');
-    return { d: d || '', m: m || '', y: y || '' };
+  /* ---------- hoja: plantilla + datos ---------- */
+  const hoja = (i, datos) => {
+    const p = window.PLANTILLA[i];
+    const txt = p.txt.map(([x, y, s, st, t]) =>
+      `<span class="t${st ? ' ' + st : ''}" style="left:${x}pt;top:${y}pt;font-size:${s}pt">${esc(t)}</span>`).join('');
+    const img = p.img.map(([x, y, w, h]) =>
+      `<img class="logo" src="${window.LOGOS.salud}" alt="Secretaría de Salud" style="left:${x}pt;top:${y}pt;width:${w}pt;height:${h}pt">`).join('');
+    return `<div class="sheet">
+      <svg class="bg" viewBox="0 0 612 792" fill="none" stroke="#000" aria-hidden="true">${p.svg}</svg>
+      ${img}${txt}${datos}</div>`;
   };
-  const tp = id => { const v = g(id) || ''; const [h, m] = v.split(':'); return { h: h || '', m: m || '' }; };
-  const DMY = (id, wy = '.62in', label = true) => {
-    const f = dp(id);
-    return FB(label ? 'Día' : '', f.d, '.36in') + FB('Mes', f.m, '.36in') + FB('Año', f.y, wy);
-  };
-  /* texto de "Otro": si se marcó pero sin especificar, se pone X */
-  const otroTxt = (id, opt, txtId) => on(id, opt) ? (g(txtId) || 'X') : '';
 
   /* ===================== HOJA 1 ===================== */
-  const unidad = (pre, titulo, marque) => [
-    R(SH(titulo), F('Estado:', g(pre + '_estado'), '.9in'), F('Municipio:', g(pre + '_municipio'), '1.05in'),
-      F('Localidad:', g(pre + '_localidad'), '1.0in'), F('Jurisdicción:', g(pre + '_jurisdiccion'), '.6in')),
-    R(B(marque), I('SSA', pre + '_inst'), I('IMSS', pre + '_inst'), I('IMSS Bienestar', pre + '_inst'),
-      I('ISSSTE', pre + '_inst'), I('SEDENA', pre + '_inst'), I('DIF', pre + '_inst'), I('Cruz Roja', pre + '_inst')),
-    R(I('SEMAR', pre + '_inst', null, 'pl'), I('PEMEX', pre + '_inst'), I('Servicios Médicos Estatales', pre + '_inst'),
-      I('Institución Privada', pre + '_inst'), F('Otro', otroTxt(pre + '_inst', 'Otro', pre + '_inst_otro'), '2.3in')),
-  ].join('');
+  let h1 = '';
+  /* Estudio Epidemiológico del Caso */
+  h1 += FECHA(g('fs_fecha'), [109, 129], [138, 158], [167, 193], 118) + HORA(g('fs_hora'), [226, 245], [255, 274], 118);
+  h1 += L(490, 582, 94, g('umf')) + L(421.3, 582, 108, g('folio')) + L(363.1, 582, 122, g('nss'));
 
-  const fn = dp('fn_fecha'), fh = tp('fn_hora');
-  const box1 = `<section class="bxs">
-    ${R(B('<span class="big">I&nbsp;&nbsp;Fecha de notificación:</span>'), FB('Día', fn.d, '.4in'), FB('Mes', fn.m, '.4in'),
-      FB('Año', fn.y, '.8in'), FB('Hora:', fh.h, '.55in'), FB('Min.:', fh.m, '.55in'), FB('Folio:', g('folio'), '1.2in'))}
-    ${unidad('un', 'I. Unidad Notificante:', 'Marque la Institución Notificante')}
-    ${unidad('ut', 'II. Unidad Tratante:', 'Marque la Institución Tratante')}
-  </section>`;
+  /* Institución Notificante */
+  h1 += OPC('inst', { SSA: [54, 148], IMSS: [94, 148], ISSSTE: [148, 148], DIF: [184, 148], SEDENA: [242, 148],
+    PEMEX: [295, 148], SECMAR: [356, 148], 'Notificante voluntario': [420, 148] });
+  h1 += L(454, 580, 152, otro('inst', 'Otra', 'inst_otra'));
 
-  const fnac = dp('fnac');
-  const box3 = `<section class="bxs">
-    ${R(SH('III. Ficha de Identificación:'), B('¿Cuenta con Seguridad Social?:'), I('Sí', 'ss'), I('No', 'ss'), I('Se ignora', 'ss'),
-      F('Especifique', g('ss_esp'), '1.6in'))}
-    ${R(F('NSS/No. Filiación', g('nss'), '.95in'), F('Primer Apellido', g('ap1'), '1.1in'),
-      F('Segundo Apellido', g('ap2'), '1.1in'), F('Nombre (s)', g('nombre'), '1.25in'))}
-    ${R(B('Fecha Nacimiento:'), FB('Día', fnac.d, '.36in'), FB('Mes', fnac.m, '.36in'), FB('Año', fnac.y, '.55in'),
-      F('Estado de Nacimiento', g('edo_nac'), '1.35in'), I('Masculino', 'sexo'), I('Femenino', 'sexo'))}
-    ${R(F('Peso (Kg)', g('peso'), '.7in'), F('Talla (Cm)', g('talla'), '.7in'), F('RFC', g('rfc'), '1.45in'),
-      F('CURP', g('curp'), '2.1in'))}
-    ${R(F('Entidad de Residencia', g('res_entidad'), '1.3in'), F('Municipio Residencia', g('res_municipio'), '1.4in'),
-      F('Localidad', g('res_localidad'), '1.6in'))}
-    ${R(FB('C.P.', g('res_cp'), '.6in'), F('Colonia residencia', g('res_colonia'), '1.45in'),
-      F('Calle o referencia', g('res_calle'), '1.7in'), FB('Numero Exterior', g('res_next'), '.42in'))}
-    ${R(FB('Numero Interior', g('res_nint'), '.42in'), F('Sector', g('res_sector'), '.45in'), F('Manzana', g('res_manzana'), '.45in'),
-      F('Teléfono', g('telefono'), '1.0in'), LB('Embarazo actualmente'), I('Sí', 'embarazo'), I('No', 'embarazo'))}
-    ${R(I('Se ignora', 'embarazo'), F('Semana gestación', g('sem_gest'), '.5in'), F('¿Es migrante?', g('migrante'), '.55in'),
-      F('País de Origen', g('pais_origen'), '1.0in'), F('Nacionalidad', g('nacionalidad'), '1.0in'))}
-    ${R(B('¿Pertenece algún Pueblo Originario?:'), I('Sí', 'pueblo'), I('No', 'pueblo'), F('Pueblo y/o Etnia', g('pueblo_etnia'), '1.25in'),
-      B('¿Habla lengua originaria?:'), I('Sí', 'lengua'), I('No', 'lengua'))}
-    ${R(I('Se Ignora', 'lengua', 'Se ignora'), F('¿Cuál?', g('lengua_cual'), '1.2in'), B('Escolaridad:') + '&nbsp;' + I('Sabe Leer y Escribir', 'escolaridad', 'Sabe leer y escribir'),
-      I('Primaria incompleta', 'escolaridad'), I('Primaria completa', 'escolaridad'))}
-    ${R(I('Secundaria incompleta', 'escolaridad'), I('Secundaria completa', 'escolaridad'),
-      I('Bachillerato o Preparatoria incompleta', 'escolaridad'), I('Bachillerato o Preparatoria completa', 'escolaridad'))}
-    ${R(I('Carrera técnica', 'escolaridad'), I('Licenciatura incompleta', 'escolaridad'), I('Licenciatura completa', 'escolaridad'),
-      I('Posgrado', 'escolaridad'), I('Ninguna', 'escolaridad'))}
-    ${R(I('Se ignora', 'escolaridad'), B('Ocupación actual:'), I('Ama de casa', 'ocupacion'), I('Estudiante', 'ocupacion'),
-      I('Obrero', 'ocupacion'), I('Campesino', 'ocupacion'), I('Ganadero', 'ocupacion'))}
-    ${R(I('Comerciante', 'ocupacion'), I('Profesionista', 'ocupacion'), I('Desempleado', 'ocupacion'),
-      I('Otra ocupación', 'ocupacion'), F('Especifique:', g('ocupacion_esp'), '1.9in'))}
-  </section>`;
+  /* PDSS */
+  h1 += L(95.7, 207, 192, g('ap1')) + L(282.2, 395, 192, g('ap2')) + L(446, 580, 192, g('nombre'));
+  h1 += FECHA(g('fnac'), [118, 138], [147, 167], [176, 202], 207);
+  h1 += OPC('sexo', { Masculino: [272, 203], Femenino: [337, 203] });
+  h1 += C(373.5, 409, 207, g('peso')) + C(475, 548, 207, g('edad'));
 
-  const avp = dp('antiv_prev_fecha');
-  const box4 = `<section class="bxs">
-    ${R(SH('IV. Antecedentes de importancia:'), B('Comorbilidades:'), I('Sí', 'comorb'), I('No', 'comorb'),
-      I('Diabetes Mellitus', 'comorb_list'), I('Hipertensión Arterial', 'comorb_list'))}
-    ${R(I('Insuficiencia Cardiaca Congestiva', 'comorb_list'), I('Enfermedad Renal Crónica', 'comorb_list'),
-      I('Enfermedad Pulmonar Obstructiva Crónica', 'comorb_list'), I('Asma', 'comorb_list'))}
-    ${RL(I('Otra:', 'comorb_list', 'Otra'), F('Especifique', g('comorb_otra'), '5.2in'))}
-    ${R(B('Intoxicaciones previas con animales ponzoñosos'), I('Si', 'intox_prev', 'Sí'), I('No', 'intox_prev'),
-      F('Especifique cual?', g('intox_prev_cual'), '2.4in'))}
-    ${R(B('Anteriormente ha recibido tratamiento con antídotos (Antivenenos)'), I('Si', 'antiv_prev', 'Sí'), I('No', 'antiv_prev'),
-      F('Especifique si recuerda', g('antiv_prev_esp'), '1.9in'))}
-    ${RL(LB('Fecha'), FB('Día', avp.d, '.4in'), FB('Mes', avp.m, '.4in'), FB('Año', avp.y, '.75in'))}
-  </section>`;
+  /* Domicilio de la agresión */
+  h1 += CB(119, 204, 231, 241.5, 10, g('ddss'));
+  h1 += L(332, 470, 242, g('estado')) + CB(510, 546, 231, 241.5, 4, g('estado_cod'));
+  h1 += L(75, 205, 256, g('municipio')) + CB(243, 279, 245, 255.5, 4, g('municipio_cod'));
+  h1 += L(374.5, 470, 256, g('localidad')) + CB(510, 578, 245, 255.5, 8, g('localidad_cod'));
+  h1 += L(66, 205, 270, g('colonia')) + CB(243, 295, 259, 269.5, 8, g('colonia_cod'));
+  h1 += L(326.5, 470, 270, g('calle')) + CB(510, 578, 259, 269.5, 8, g('calle_cod'));
+  h1 += C(81, 114, 285, g('next')) + C(171.5, 208, 285, g('nint')) + C(248.5, 281, 285, g('sector'))
+    + C(330.5, 378, 285, g('manzana')) + C(448.3, 491, 285, g('cp'));
 
-  const fi = dp('fi_fecha');
-  const box5 = `<section class="bxs">
-    ${R(SH('V. Domicilio de la intoxicación:'), B('Agente involucrado:'), I('Alacrán', 'agente'),
-      I('Serpiente de cascabel', 'agente'), I('Serpiente de Coral', 'agente'))}
-    ${R(I('Araña Latrodectus (Viuda Negra)', 'agente'), I('Araña Loxosceles (Violinista)', 'agente'),
-      I('Abeja Melífera (Común)', 'agente'), I('Avispa', 'agente'), I('Otro', 'agente'))}
-    ${R(F('Especifique', g('agente_otro'), '2.6in'), F('Entidad Federativa (Estado):', g('dx_estado'), '2.2in'))}
-    ${R(F('Municipio:', g('dx_municipio'), '1.25in'), F('Localidad:', g('dx_localidad'), '1.35in'), FB('C.P.', g('dx_cp'), '.6in'),
-      F('Colonia:', g('dx_colonia'), '1.35in'))}
-    ${R(F('Calle o Referencia', g('dx_calle'), '4.2in'), FB('Número Exterior', g('dx_next'), '.42in'))}
-    ${R(FB('Número Interior', g('dx_nint'), '.42in'), F('Sector', g('dx_sector'), '.45in'), F('Manzana', g('dx_manzana'), '.45in'),
-      B('Fecha de la intoxicación:'), FB('Día', fi.d, '.36in'), FB('Mes', fi.m, '.36in'), FB('Año', fi.y, '.55in'),
-      F('Hora', g('fi_hora'), '.55in'))}
-    ${R(B('Momento de la intoxicación:'), I('Mañana', 'momento'), I('Tarde', 'momento'), I('Noche', 'momento'),
-      F('Observación', g('momento_obs'), '2.1in'))}
-    ${R(B('Sitio donde ocurrió la intoxicación:'), I('Vivienda', 'sitio'), I('Campo', 'sitio'), I('Oficina', 'sitio'),
-      I('Escuela', 'sitio'), I('Otro', 'sitio'), F('Especifique', g('sitio_otro'), '1.1in'))}
-    ${R(B('Intradomiciliaria:'), I('Recamara', 'intra', 'Recámara'), I('Cocina', 'intra'), I('Baño', 'intra'),
-      I('Estancia', 'intra'), I('Sala', 'intra'), I('Otro', 'intra'), F('Especifique', g('intra_otro'), '1.1in'))}
-    ${R(B('Peridomiciliaria:'), I('Baño o Letrina', 'peri'), I('Patio', 'peri'), I('Cocina', 'peri'),
-      I('Barda', 'peri'), I('Anexo', 'peri'), I('Otro', 'peri'), F('Especifique', g('peri_otro'), '1.1in'))}
-    ${R(B('Actividad que estaba realizando:'), I('Trabajo', 'actividad'), I('Reposo', 'actividad'),
-      I('Alimentación', 'actividad'), I('Esparcimiento', 'actividad'), I('Otro', 'actividad'))}
-    ${R(F('Especifique', g('actividad_otro'), '1.9in'), B('Sitio donde se encontraba el agente involucrado:'),
-      I('Piso', 'agente_sitio'), I('Pared', 'agente_sitio'), I('Techo', 'agente_sitio'))}
-    ${R(I('Ropa y/o zapatos', 'agente_sitio'), I('Muebles', 'agente_sitio'), I('Cuadro', 'agente_sitio'),
-      I('Maleza', 'agente_sitio'), I('Arboles y/o palmas', 'agente_sitio', 'Árboles y/o palmas'),
-      I('Granos y/o alimentos', 'agente_sitio'))}
-    ${R(I('Leña y/o madera', 'agente_sitio'), I('Basura y/o cacharros', 'agente_sitio'),
-      I('Materiales de construcción', 'agente_sitio'), F('Otro:', otroTxt('agente_sitio', 'Otro', 'agente_sitio_otro'), '2.0in'))}
-  </section>`;
+  /* Ocupación y actividades de riesgo */
+  h1 += OPC('ocupacion', { 'Ama de casa': [90, 318], Estudiante: [154, 318], Obrero: [203, 318], Comerciante: [274, 318],
+    Profesionista: [349, 318], Desempleado: [425, 318], Otra: [462, 318] });
+  h1 += L(470, 580, 322, g('ocupacion') === 'Otra' ? g('ocupacion_otra') : '');
+  h1 += T(378, 301.3, 202, g('act_riesgo'));
 
-  const fila = (titulo, id, ops) => R(B(titulo), ...ops.map(o => I(o, id)));
-  const box6 = `<section class="bxs">
-    ${RL(SH('VI. Región corporal de la picadura o mordedura:'), `<b class="sm" style="margin-left:.3in">Marque la opción deseada</b>`)}
-    ${R(B('<span class="big2">Interrogatorio</span>'), I('Directo', 'interrog'), I('Indirecto', 'interrog'),
-      F('Nombre:', g('interrog_nombre'), '3.6in'))}
-    ${RL(I('Otro', 'interrog'), F('Especifique', g('interrog_otro'), '4.8in'))}
-    ${fila('Cabeza, Cuello y Tronco:', 'reg_cct', CAT.cct)}
-    ${fila('Miembro Superior Derecho:', 'reg_msd', CAT.ms)}
-    ${fila('Miembro Superior Izquierdo:', 'reg_msi', CAT.ms)}
-    ${fila('Miembro Inferior Derecho:', 'reg_mid', CAT.mi.slice(0, 7))}
-    ${RL('<span class="ind"></span>', I('Pie', 'reg_mid'), I('Dedos', 'reg_mid'))}
-    ${fila('Miembro Inferior Izquierdo:', 'reg_mii', CAT.mi.slice(0, 7))}
-    ${RL('<span class="ind"></span>', I('Pie', 'reg_mii'), I('Dedos', 'reg_mii'))}
-  </section>`;
+  /* Lugar de la agresión */
+  h1 += OPC('lugar', { Vivienda: [77, 352], Campo: [132, 352], 'Fábrica': [190, 352], Oficina: [247, 352], Escuela: [306, 352], Otra: [349, 352] });
+  h1 += L(358, 580, 356, g('lugar') === 'Otra' ? g('lugar_otra') : '');
 
-  const hoja1 = `<div class="sheet">
-    <div class="logos"><img src="${window.LOGOS.franja}" alt="Logotipos institucionales"></div>
-    <h1 class="ttl">INTOXICACION POR ANIMALES PONZOÑOSOS</h1>
-    ${box1}${box3}${box4}${box5}${box6}
-  </div>`;
+  /* Sitio de la agresión */
+  h1 += OPC('intra', { 'Recámara': [293, 379], Cocina: [293, 390], 'Baño': [293, 401], Estancia: [293, 412] });
+  h1 += L(220.5, 293, 426, otro('intra', 'Otro', 'intra_otro'));
+  h1 += OPC('peri', { Patio: [566, 379], Anexo: [566, 390], Barda: [566, 401] });
+  h1 += L(479.5, 566, 426, otro('peri', 'Otro', 'peri_otro'));
+
+  /* Actividad que realizaba */
+  h1 += OPC('actividad', { Trabajo: [76, 455], Reposo: [143, 455], 'Alimentación': [237, 455], Esparcimiento: [331, 455], Otro: [376, 455] });
+  h1 += L(384, 580, 459, g('actividad') === 'Otro' ? g('actividad_otro') : '');
+
+  /* Datos de la agresión */
+  h1 += FECHA(g('fa_fecha'), [119, 139], [148, 168], [177, 203], 495) + HORA(g('fa_hora'), [248, 267], [277, 296], 495);
+  const col = [210, 291, 407];
+  h1 += OPC('alacran_sitio', Object.fromEntries(CAT.alacranSitio.map((op, i) => [op, [col[Math.floor(i / 4)], 508 + 11 * (i % 4)]])));
+  h1 += OPC('region', Object.fromEntries(CAT.region.map((op, i) => [op, [576, 488 + 9.2 * i]])));
+
+  /* Signos y síntomas: el círculo de cada uno está a la derecha de su texto en la plantilla */
+  h1 += OPC('temp_dism', { 'Sí': [475, 564], No: [515, 564] });
+  const colSint = { 32: 161, 175: 354, 367: 577 };
+  const txt1 = window.PLANTILLA[0].txt;
+  CAT.sintomas.forEach(([, s]) => {
+    const t = txt1.find(t => t[4] === s && colSint[t[0]]);
+    if (t) h1 += O(colSint[t[0]], t[1] + 3.65, on('sintomas', s));
+    else console.warn('Síntoma sin posición en la plantilla:', s);
+  });
 
   /* ===================== HOJA 2 ===================== */
-  const sint = CAT.sintomas.filter(s => s[1] !== 'Otro').map(([l, t]) =>
-    `<span class="sc">${l ? `<span class="lt">${l}</span>` : ''}<span class="lb">${t}</span>${X('sintomas', t)}</span>`).join('');
-  const box7 = `<section class="bxs">
-    <div class="sgrid"><span class="sc sc-h">${SH('VII. Cuadro Clínico:')}</span>${sint}
-      <span class="sc sc-otro">${LB('Otro')}${X('sintomas', 'Otro')}${F('Especifique', g('sint_otro'), 'flex')}</span>
-    </div>
-  </section>`;
+  let h2 = '';
+  /* Antecedentes Relevantes */
+  const veces = y => ({ 1: [440, y], 2: [461, y], 3: [482, y], 4: [503, y], 5: [524, y], 'Más de 5': [574, y] });
+  h2 += OPC('trad', { 'Sí': [178, 51], No: [210, 51] }) + L(262.5, 580, 55, g('trad_cual'));
+  h2 += OPC('med', { 'Sí': [169, 64], No: [169, 75] });
+  h2 += OPC('med_list', { 'Analgésicos': [242, 64], 'Antihistamínicos': [326, 64], Corticosteroides: [411, 64] });
+  h2 += L(448.4, 580, 68, otro('med_list', 'Otro', 'med_otro'));
+  h2 += OPC('fab', { 'Sí': [195, 88], No: [227, 88] }) + OPC('fab_veces', veces(88));
+  h2 += OPC('bh2', { 'Sí': [354, 101], No: [386, 101] });
+  h2 += OPC('pic_prev', { 'Sí': [150, 114], No: [182, 114] });
+  h2 += OPC('pic_prev_veces', { 1: [361, 114], 2: [382, 114], 3: [403, 114], 4: [424, 114], 5: [445, 114], 'Más de 5': [495, 114] });
+  h2 += OPC('fab_prev', { 'Sí': [257, 128], No: [289, 128] }) + OPC('fab_prev_veces', veces(128));
 
-  const ini = dp('ini_fecha'), am = dp('am_fecha'), tr = dp('tras_fecha'), eg = dp('eg_fecha');
-  const box8 = `<section class="bxs">
-    ${R(SH('VIII. Atención Médica y Evolución:'), B('Fecha Inicio Cuadro Clínico:'), FB('Día', ini.d, '.36in'), FB('Mes', ini.m, '.36in'),
-      FB('Año', ini.y, '.62in'), F('Hora de Inicio de Síntomas', g('ini_hora'), '.6in'))}
-    ${R(B('Fecha Atención Médica'), FB('Día', am.d, '.36in'), FB('Mes', am.m, '.36in'), FB('Año', am.y, '.62in'),
-      B('Tipo de atención:'), I('Ambulatorio', 'tipo_at'), I('Hospitalización', 'tipo_at'), I('Continua Hospitalizado', 'tipo_at', 'Continúa Hospitalizado'))}
-    ${R(F('Tiempo de hospitalización', g('hosp_horas'), '.45in') + LB('horas.'), LB('Traslado'), I('Sí', 'traslado'), I('No', 'traslado'),
-      F('Lugar de traslado', g('tras_lugar'), '1.3in'), F('Motivo', g('tras_motivo'), '1.3in'))}
-    ${R(LB('Fecha traslado'), FB('Día', tr.d, '.36in'), FB('Mes', tr.m, '.36in'), FB('Año', tr.y, '.62in'),
-      B('Tipo egreso:'), I('Mejoría', 'egreso'), I('Alta voluntaria', 'egreso'), I('Traslado a otra unidad', 'egreso'))}
-    ${R(I('Defunción', 'egreso'), B('Fecha de Egreso:'), FB('Día', eg.d, '.36in'), FB('Mes', eg.m, '.36in'), FB('Año', eg.y, '.62in'),
-      FB('Horas', g('eg_hora'), '.62in'), FB('No. de Certificado de defunción', g('cert_def'), '1.25in'))}
-  </section>`;
+  /* Tratamiento Faboterápico: 10 renglones de 13 pt */
+  const filas = (g('frascos') || []).filter(r => r && (r.n || r.hora || r.lote || r.folio || r.cad || r.via));
+  filas.slice(0, 10).forEach((r, i) => {
+    const y = 218 + 13 * i, top = 208.6 + 13 * i;
+    h2 += `<span class="v c" style="left:40pt;top:${top}pt;width:34pt">${esc(r.n || i + 1)}</span>`;
+    h2 += HORA(r.hora, [101, 120], [130, 149], y);
+    h2 += T(177, top, 104, r.lote) + T(298, top, 104, r.folio);
+    h2 += FECHA(r.cad, [420, 440], [449, 469], [478, 503], y);
+    h2 += O(530.5, 214 + 13 * i, r.via === 'IM') + O(560.5, 214 + 13 * i, r.via === 'IV');
+  });
+  /* encabezados verticales de la vía */
+  h2 += `<span class="vt" style="left:529.6pt;top:182.5pt">Intramuscular</span><span class="vt" style="left:559.6pt;top:183pt">Intravenosa</span>`;
 
-  const vat = dp('vat_fecha'), af = dp('ant_fecha');
-  const rows = (g('ant_rows') || []);
-  let tabla = '';
-  for (let i = 0; i < 10; i++) {
-    const r = rows[i] || {};
-    const [cy, cm] = (r.cad || '').split('-');
-    tabla += `<div class="tr">
-      <span class="ln c1">${esc(r.n)}</span><span class="ln c2">${r.via === 'I.M.' ? 'X' : ''}</span>
-      <span class="ln c3">${r.via === 'I.V.' ? 'X' : ''}</span><span class="ln c4">${esc(r.lote)}</span>
-      <span class="c5">${LB('Mes')}${BV(cm || '', '.55in')}${LB('Año')}${BV(cy || '', '.7in')}</span>
-      <span class="ln c6">${esc(r.obs)}</span></div>`;
-  }
-  const box9 = `<section class="bxs">
-    ${R(SH('IX. Manejo y/o Tratamiento Otorgado'), B('Vacuna antitetánica: (Previamente o Actualmente)'), I('Sí', 'vat'), I('No', 'vat'),
-      B('Fecha:'), FB('Día', vat.d, '.32in'), FB('Mes', vat.m, '.32in'), FB('Año', vat.y, '.45in'))}
-    ${R(B('<span class="big2">Tratamiento con Antídoto (Antiveneno):</span>'), I('Sí', 'antidoto'), I('No', 'antidoto'),
-      FB('Fecha: Día', af.d, '.36in'), FB('Mes', af.m, '.36in'), FB('Año', af.y, '.62in'), F('HORA:', g('ant_hora'), '.75in'))}
-    ${R(I('Anti Alacrán', 'ant_tipo'), I('Anti Arácnido', 'ant_tipo'), I('Anti Loxosceles', 'ant_tipo'),
-      I('Anti Viperino', 'ant_tipo'), I('Anti Coralillo', 'ant_tipo'), F('Otro: (Especies en vigilancia)', g('ant_otro'), '.95in'))}
-    <div class="th"><span class="c1 hb">No. de<br>Frascos</span><span class="c2 hb">I.M.</span><span class="c3 hb">I.V.</span>
-      <span class="c4 hb">Lote</span><span class="c5 hb">Caducidad</span><span class="c6 hb">Observaciones</span></div>
-    ${tabla}
-    ${R(B('Otros Medicamentos:'), I('Analgésicos', 'otros_med'), I('Antibióticos', 'otros_med'), I('Antihistamínicos', 'otros_med'),
-      I('Corticoesteroides', 'otros_med'), I('Benzodiazepinas', 'otros_med'))}
-    ${R(I('Digitálicos', 'otros_med'), I('Gluconato de calcio', 'otros_med'), I('Soluciones Parenterales', 'otros_med'),
-      I('Oxigeno', 'otros_med', 'Oxígeno'), F('Otro: Especifique', otroTxt('otros_med', 'Otro', 'otros_med_otro'), '1.6in'))}
-    ${RL('<span class="nota">Nota:</span>', '<b class="red">No existe contraindicación de tratamiento con antídoto en mujeres embarazadas y/o lactando</b>')}
-  </section>`;
+  /* Hospitalización */
+  h2 += OPC('hosp', { 'Sí': [123, 376], No: [155, 376] });
+  h2 += C(144, 163, 410, g('hosp_h')) + C(173, 192, 410, g('hosp_m'));
+  /* Evolución */
+  h2 += OPC('evolucion', { 'Recuperación': [308, 376], 'Defunción': [375, 376] });
+  h2 += FECHA(g('ev_fecha'), [304, 324], [333, 353], [362, 386], 395);
+  h2 += C(338, 357, 417, g('ev_t_h')) + C(367, 386, 417, g('ev_t_m'));
 
-  const le = dp('lab_envio_fecha'), lf = dp('lab_fecha');
-  const box11 = `<section class="bxs">
-    ${R(SH('XI. La persona presenta al animal involucrado:'), I('Sí', 'presenta'), I('No', 'presenta'),
-      I('Vivo?', 'animal_estado', 'Vivo'), I('Muerto', 'animal_estado'), I('Conservado', 'animal_estado'))}
-    ${R(I('Machacado', 'animal_estado'), I('Presentó Foto del agente involucrado en la intoxicación', 'evidencia', 'Foto del agente involucrado'),
-      I('Otro archivo adjunto', 'evidencia'))}
-    ${R(LB('Se envió al laboratorio'), I('InDRE', 'lab_envio'), I('LESP', 'lab_envio'), LB('Fecha:'),
-      F('Día', le.d, '.4in'), F('Mes', le.m, '.4in'), F('Año', le.y, '.6in'))}
-    ${RL(SH('Llenado por el Laboratorio en caso de haber recibido el ejemplar (espécimen) o una fotografía:') )}
-    ${R(LB('Reconocimiento Taxonómico'), F('Especie?', g('lab_especie'), '2.3in'), F('¿Por quien?', g('lab_por'), '2.1in'))}
-    ${R(LB('Laboratorio (Identificación Taxonómica)'), FB('InDRE', on('lab_ident', 'InDRE') ? 'X' : '', '.6in'),
-      FB('LESP', on('lab_ident', 'LESP') ? 'X' : '', '.6in'), FB('Fecha: Día', lf.d, '.5in'), FB('Mes', lf.m, '.36in'), FB('Año', lf.y, '.62in'))}
-    <div class="r left nota-obs">${B('Nota (Observaciones):')}<span class="obs">${esc(g('lab_nota'))}</span></div>
-  </section>`;
+  /* POSS */
+  const possDatos = (p, y0, xn1) =>
+    CB(166, 272.6, y0, y0 + 11, 13, g(p + '_eoss')) + CB(94, 272.6, y0 + 13, y0 + 24, 20, g(p + '_poss')) +
+    L(320, xn1, y0 + 11, g(p + '_eoss_nombre')) + L(320, xn1, y0 + 25, g(p + '_nombre'));
+  h2 += possDatos('p1', 447, 511) + OPC('p1_superv', { Directa: [577, 454], Indirecta: [577, 468] });
+  h2 += C(195, 417, 520, g('jefe_nombre'));
+  h2 += possDatos('p2', 562, 580);
+  h2 += possDatos('p3', 675, 580);
 
-  const firma = (nombre, rol) => `<div class="fc"><div class="fval">${esc(nombre)}</div><div class="fl"></div>
-    <div class="fcap">NOMBRE CARGO Y FIRMA<br>${rol}</div></div>`;
-  const contacto = (em, tel, rol) => `<div class="fc"><div class="fpair">
-      <div><div class="fval sm">${esc(em)}</div><div class="fl"></div><div class="fcap">EMAIL</div></div>
-      <div><div class="fval sm">${esc(tel)}</div><div class="fl"></div><div class="fcap">TELÉFONO</div></div>
-    </div><div class="fcap">${rol}</div></div>`;
-  const R1 = 'MÉDICO TRATANTE QUE REQUISITÓ INFORMACIÓN', R2 = 'DE QUIÉN VALIDA LA INFORMACIÓN', R3 = 'DE QUIÉN CAPTURÓ LA INFORMACIÓN';
-  const firmas = `<div class="firmas">
-    <div class="frow">${firma(g('med_nombre'), R1)}${firma(g('val_nombre'), R2)}${firma(g('cap_nombre'), R3)}</div>
-    <div class="frow">${contacto(g('med_email'), g('med_tel'), R1)}${contacto(g('val_email'), g('val_tel'), R2)}${contacto(g('cap_email'), g('cap_tel'), R3)}</div>
-  </div>`;
-
-  const hoja2 = `<div class="sheet s2">
-    <div class="topline"></div>
-    ${box7}${box8}${box9}${box11}${firmas}
-  </div>`;
-
-  return hoja1 + hoja2;
+  return hoja(0, h1) + hoja(1, h2);
 }
 
-/* Reduce la letra de los valores que no caben en su casilla/línea */
+/* Reduce la letra de los valores que no caben en su línea o casilla */
 function ajustarTextos(root) {
-  root.querySelectorAll('.ln, .bv, .fval').forEach(el => {
+  root.querySelectorAll('.v').forEach(el => {
     el.style.fontSize = '';
     let fs = parseFloat(getComputedStyle(el).fontSize);
     let guard = 0;
