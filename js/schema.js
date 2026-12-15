@@ -54,15 +54,6 @@ const CLAVE_INEGI = Object.fromEntries(CAT.estados.map((e, i) => [e, String(i + 
 
 const has = (arr, v) => Array.isArray(arr) && arr.includes(v);
 
-/* Datos de una POSS (persona operativa de los servicios de salud) */
-const poss = (p, extra = []) => [
-  { id: p + '_eoss', type: 'text', label: 'Código EOSS (CLUES o Brigada)', w: 5, upper: true, max: 13 },
-  { id: p + '_eoss_nombre', type: 'text', label: 'Nombre de la unidad o brigada', w: 7, upper: true },
-  { id: p + '_poss', type: 'text', label: 'Código POSS', w: 5, upper: true, max: 20 },
-  { id: p + '_nombre', type: 'text', label: 'Nombre de la POSS', w: 7, upper: true },
-  ...extra,
-];
-
 const SECTIONS = [
   {
     id: 's1', num: '1', title: 'Estudio Epidemiológico del Caso', fields: [
@@ -180,17 +171,11 @@ const SECTIONS = [
   },
   {
     id: 's11', num: '11', title: 'Personas Operativas de los Servicios de Salud (POSS)', fields: [
-      { type: 'sub', text: 'POSS que supervisa el servicio' },
-      ...poss('p1', [{ id: 'p1_superv', type: 'radio', label: 'Supervisión', options: CAT.supervision, w: 5 },
-        { id: 'jefe_nombre', type: 'text', label: 'Nombre del jefe de sector', w: 7, upper: true }]),
-      { type: 'sub', text: 'Segunda POSS' },
-      ...poss('p2'),
-      { type: 'sub', text: 'Tercera POSS' },
-      ...poss('p3'),
+      { id: 'medico_nombre', type: 'text', label: 'Nombre del médico que elabora', w: 8, upper: true },
+      { id: 'medico_matricula', type: 'text', label: 'Matrícula', w: 4, upper: true, max: 15 },
     ]
   },
 ];
 
 /* Campos que se conservan al iniciar un formato nuevo */
-const KEEP_ON_NEW = ['umf', 'inst', 'inst_otra', 'jefe_nombre', 'p1_superv',
-  ...['p1', 'p2', 'p3'].flatMap(p => [p + '_eoss', p + '_eoss_nombre', p + '_poss', p + '_nombre'])];
+const KEEP_ON_NEW = ['umf', 'inst', 'inst_otra', 'medico_nombre', 'medico_matricula'];

@@ -152,14 +152,11 @@ function renderFormato(g) {
   h2 += FECHA(g('ev_fecha'), [304, 324], [333, 353], [362, 386], 395);
   h2 += C(338, 357, 417, g('ev_t_h')) + C(367, 386, 417, g('ev_t_m'));
 
-  /* POSS */
-  const possDatos = (p, y0, xn1) =>
-    CB(166, 272.6, y0, y0 + 11, 13, g(p + '_eoss')) + CB(94, 272.6, y0 + 13, y0 + 24, 20, g(p + '_poss')) +
-    L(320, xn1, y0 + 11, g(p + '_eoss_nombre')) + L(320, xn1, y0 + 25, g(p + '_nombre'));
-  h2 += possDatos('p1', 447, 511) + OPC('p1_superv', { Directa: [577, 454], Indirecta: [577, 468] });
-  h2 += C(195, 417, 520, g('jefe_nombre'));
-  h2 += possDatos('p2', 562, 580);
-  h2 += possDatos('p3', 675, 580);
+  /* Médico que elabora: en la última línea "Firma de la POSS" (nombre arriba, matrícula debajo) */
+  h2 += C(195, 417, 746, g('medico_nombre'));
+  if (g('medico_matricula')) {
+    h2 += `<span class="v c" style="left:175pt;top:763pt;width:262pt"><span class="lbl">Matrícula:</span> ${esc(g('medico_matricula'))}</span>`;
+  }
 
   return hoja(0, h1) + hoja(1, h2);
 }

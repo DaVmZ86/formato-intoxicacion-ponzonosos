@@ -39,6 +39,7 @@
 }
 .sheet .v.c { text-align: center; }
 .sheet .v.cb { font-size: 7.6pt; }
+.sheet .v .lbl { font-family: "Times New Roman", "Liberation Serif", Tinos, Times, serif; font-weight: 400; font-size: 9pt; color: #000; }
 .sheet .dot {
   position: absolute; width: 5.5pt; height: 5.5pt; border-radius: 50%; background: var(--tinta);
 }

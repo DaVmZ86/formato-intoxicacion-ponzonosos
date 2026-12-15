@@ -42,7 +42,7 @@ falta y acomoda cada dato en su línea, casilla o círculo del formato oficial d
     <td width="50%" valign="top">
       <img src="docs/iconos/formato.svg" width="48" height="48" alt=""><br>
       <b>El formato completo</b><br>
-      Todos los recuadros del SIPE C1: caso, institución, PDSS, domicilio de la agresión, ocupación, lugar, sitio, actividad, datos de la agresión, 40 signos y síntomas por grado, antecedentes, tratamiento faboterápico (10 frascos), hospitalización, evolución y las 3 POSS.
+      Todos los recuadros del SIPE C1: caso, institución, PDSS, domicilio de la agresión, ocupación, lugar, sitio, actividad, datos de la agresión, 40 signos y síntomas por grado, antecedentes, tratamiento faboterápico (10 frascos), hospitalización, evolución y el médico que elabora, que se imprime en la firma final.
     </td>
     <td width="50%" valign="top">
       <img src="docs/iconos/curp.svg" width="48" height="48" alt=""><br>
@@ -71,7 +71,7 @@ falta y acomoda cada dato en su línea, casilla o círculo del formato oficial d
     <td width="50%" valign="top">
       <img src="docs/iconos/guardado.svg" width="48" height="48" alt=""><br>
       <b>Guardado automático</b><br>
-      Si cierras la pestaña, el caso sigue ahí. <b>Nuevo formato</b> borra al paciente y conserva la UMF, la institución y los datos de las POSS.
+      Si cierras la pestaña, el caso sigue ahí. <b>Nuevo formato</b> borra al paciente y conserva la UMF, la institución y el nombre y matrícula del médico.
     </td>
   </tr>
   <tr>
@@ -152,7 +152,7 @@ Si respondes **Sí, está correcto**, aparecen las 2 hojas listas con los botone
 2. Llena la fecha del servicio, la UMF, el folio SIPE-C1 y la institución notificante.
 3. Captura a la persona (PDSS), el domicilio y los datos de la agresión, los signos y síntomas, los antecedentes y el tratamiento faboterápico.
 4. Los campos con <kbd>*</kbd> son obligatorios: fecha del servicio, apellido paterno, nombre(s), sexo y fecha de la agresión.
-   Al final, registra a las personas operativas (POSS) y al jefe de sector.
+   Al final, escribe el nombre y la matrícula del médico que elabora; salen en la última línea de firma de la hoja 2.
 5. Pulsa **Vista previa** cuando quieras ver cómo va quedando el formato.
 6. Pulsa **Finalizar**, revisa el resumen y responde **Sí, está correcto**.
 7. Elige **Imprimir** o **Guardar PDF**.

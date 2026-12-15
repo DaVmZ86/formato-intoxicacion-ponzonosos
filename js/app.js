@@ -436,7 +436,7 @@
 
   /* ---------- nuevo formato ---------- */
   $('#btnNuevo').addEventListener('click', () => {
-    if (!confirm('¿Desea iniciar un formato nuevo?\n\nSe borrarán los datos del paciente capturados. Se conservarán la UMF, la institución notificante y los datos del personal operativo (POSS).')) return;
+    if (!confirm('¿Desea iniciar un formato nuevo?\n\nSe borrarán los datos del paciente capturados. Se conservarán la UMF, la institución notificante y el nombre y matrícula del médico que elabora.')) return;
     const keep = {}; KEEP_ON_NEW.forEach(k => { if (state[k] !== undefined) keep[k] = state[k]; });
     state = Object.assign(defaults(), keep);
     save(); renderForm(); observe(); window.scrollTo({ top: 0 });
